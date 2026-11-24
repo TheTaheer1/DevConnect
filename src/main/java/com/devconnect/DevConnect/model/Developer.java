@@ -7,12 +7,13 @@ import java.util.List;
 public class Developer {
     private Long id;
     private String name;
+    private String phoneNumber;
     private String email;
     private String bio;
     private String city;
-    private List<String> skills;
+    private List<String> skills = new ArrayList<>();
     private String linkedInURL;
-    private String githubURL;
+    private String githubInURL;
     private Double yearsOfExperience;
     private LocalDateTime createdAt;
 
@@ -21,10 +22,10 @@ public class Developer {
         createdAt = LocalDateTime.now();
     }
 
-    public Developer(Long id, String name, String email) {
-        this.id = id;
+    public Developer(String name, String email, String phoneNumber) {
         this.name = name;
         this.email = email;
+        this.phoneNumber = phoneNumber;
         this.skills = new ArrayList<>();
         createdAt = LocalDateTime.now();
     }
@@ -68,9 +69,7 @@ public class Developer {
 
     // Is this method safe?
     public void setSkills(List<String> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        }
+        this.skills = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
     }
 
     public void addSkill(String skill) {
@@ -96,12 +95,12 @@ public class Developer {
         this.linkedInURL = linkedInURL;
     }
 
-    public String getGithubURL() {
-        return githubURL;
+    public String getGithubInURL() {
+        return githubInURL;
     }
 
-    public void setGithubURL(String githubURL) {
-        this.githubURL = githubURL;
+    public void setGithubInURL(String githubInURL) {
+        this.githubInURL = githubInURL;
     }
 
     public Double getYearsOfExperience() {
@@ -122,5 +121,13 @@ public class Developer {
 
     public void setCity(String city) {
         this.city = city;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
     }
 }
