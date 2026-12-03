@@ -1,9 +1,10 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.model.Developer;
-
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+
+import com.devconnect.DevConnect.model.Developer;
 
 public interface DeveloperService {
 
@@ -15,7 +16,7 @@ public interface DeveloperService {
     /*
     Retrieves a developer profile by ID
      */
-    Developer getDeveloperById(Long id);
+    Optional<Developer> getDeveloperById(Long id);
 
     /*
     Search developers by skill(Case-Sensitive)
@@ -37,8 +38,6 @@ public interface DeveloperService {
      */
     Developer updateDeveloper(Long id, Map<String, Object> updates);
 
-    Developer updateDeveloperName(Long id, String name);
 
-    Developer updateDeveloperEmail(Long id, String email);
 
 }

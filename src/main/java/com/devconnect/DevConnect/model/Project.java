@@ -22,49 +22,42 @@ public class Project {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "project_id")
     private Long projectId;
 
-    @Column(name = "project_title", nullable = false, length = 200)
+    @Column(name = "project_title",
+            nullable = false)
     private String projectTitle;
 
-    @Column(name = "project_description", length = 2000)
+    @Column(name = "project_description",
+            nullable = false)
     private String projectDescription;
 
     @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(
-            name = "project_skills",
-            joinColumns = @JoinColumn(name = "project_id")
-    )
-    @Column(name = "skill", nullable = false)
+    @CollectionTable(name = "project_skills",
+            joinColumns = @JoinColumn(name = "projectId"))
     private List<String> skills = new ArrayList<>();
 
-    @Column(name = "project_owner_id")
+    @Column(name = "project_owner_id",
+            nullable = false)
     private Long projectOwnerId;
 
-    @Column(name = "project_created_at", updatable = false)
+    @Column(name = "created_at")
     private LocalDateTime projectCreatedAt;
 
     @Column(name = "github_url")
     private String gitHubUrl;
 
     @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(
-            name = "project_member_ids",
-            joinColumns = @JoinColumn(name = "project_id")
-    )
-    @Column(name = "member_id", nullable = false)
-    private List<Long> memberIds = new ArrayList<>();
-
-    public Project() {
-    }
+    @CollectionTable(name = "project_members")
+    private List<Long> memberIds;
 
     @PrePersist
     protected void onCreate() {
-        if (projectCreatedAt == null) {
-            projectCreatedAt = LocalDateTime.now();
-        }
+        this.projectCreatedAt = LocalDateTime.now();
     }
+
+    public Project() {}
+
 
     public Long getProjectId() {
         return projectId;
@@ -91,11 +84,11 @@ public class Project {
     }
 
     public List<String> getSkills() {
-        return new ArrayList<>(skills);
+        return skills;
     }
 
     public void setSkills(List<String> skills) {
-        this.skills = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
+        this.skills = skills;
     }
 
     public Long getProjectOwnerId() {
@@ -123,10 +116,10 @@ public class Project {
     }
 
     public List<Long> getMemberIds() {
-        return new ArrayList<>(memberIds);
+        return memberIds;
     }
 
     public void setMemberIds(List<Long> memberIds) {
-        this.memberIds = memberIds == null ? new ArrayList<>() : new ArrayList<>(memberIds);
+        this.memberIds = memberIds;
     }
 }

@@ -18,61 +18,63 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 
+//public class DeveloperId implements Serializable {
+//    private String id;
+//    private String phoneNumber;
+//}
 
 @Entity
-@Table(name = "developers")
-
+@Table(name = "developers"
+)
 public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="name",
-    nullable = false,
-    length = 100)
+    @Column(name = "name",
+            nullable = false,
+            length = 100)
     private String name;
 
-    @Column(name="phoneNumber",
-    nullable = false,
-    unique = true,
-    length=255)
+    @Column(name = "phoneNumber",
+            nullable = false,
+            unique = true,
+            length = 255)
     private String phoneNumber;
 
-     @Column(name="email",
-    nullable = false,
-    unique = true,
-    length=255)
+    @Column(name = "email",
+            nullable = false,
+            unique = true,
+            length = 255)
     private String email;
 
-    @Column (name="bio",
-    nullable = false,
-    length=1000)
+    @Column(name = "bio",
+            nullable = false,
+            length = 1000)
     private String bio;
 
-    @Column (name="city")
+    @Column(name = "city")
     private String city;
 
-    @ElementCollection (fetch=FetchType.LAZY)
-     @CollectionTable(
-        name = "developer_skills",
-        joinColumns = @JoinColumn(name = "id")
-    )
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "developer_skills",
+                    joinColumns = @JoinColumn(name = "id"))
     private List<String> skills = new ArrayList<>();
 
-    @Column (name="linkedin_url")
+    @Column(name ="linkedin_url")
     private String linkedInURL;
 
-    @Column (name="github_url")
+    @Column(name ="github_url")
     private String githubInURL;
 
-    @Column (name="years_of_experience")
+    @Column(name ="years_of_experience")
     private Double yearsOfExperience;
 
-    @Column(name = "created_at",updatable = false)
+    @Column(name="created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    @Column (name = "updated_at")
+    @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
     @PrePersist
@@ -86,6 +88,7 @@ public class Developer {
     }
 
 
+    // Empty Constructor (No - arg constructor) --> Required by JPA
     public Developer() {}
 
     public Developer(String name, String email, String phoneNumber) {
@@ -134,7 +137,9 @@ public class Developer {
 
     // Is this method safe?
     public void setSkills(List<String> skills) {
-        this.skills = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
+        if (skills == null) {
+            this.skills = skills;
+        }
     }
 
     public void addSkill(String skill) {
@@ -194,5 +199,13 @@ public class Developer {
 
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

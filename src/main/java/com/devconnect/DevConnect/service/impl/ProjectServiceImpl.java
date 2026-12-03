@@ -5,14 +5,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.time.LocalDateTime;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.devconnect.DevConnect.model.Project;
+import com.devconnect.DevConnect.repository.ProjectRepository;
 import com.devconnect.DevConnect.service.ProjectService;
 
 @Service
@@ -21,61 +21,53 @@ public class ProjectServiceImpl implements ProjectService {
     private static final Set<String> PATCHABLE_FIELDS = Set.of(
             "projectTitle", "projectDescription", "skills", "projectOwnerId", "gitHubUrl", "memberIds");
 
-    private final Map<Long, Project> projectStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    private final ProjectRepository projectRepository;
+
+    public ProjectServiceImpl(ProjectRepository projectRepository) {
+        this.projectRepository = projectRepository;
+    }
 
     @Override
     public List<Project> getAllProjects() {
-        return new ArrayList<>(projectStore.values());
+        return projectRepository.findAll();
     }
 
     @Override
     public Project getProjectById(Long projectId) {
-        Project project = projectStore.get(projectId);
-        if (project == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found");
-        }
-        return project;
+        return projectRepository.findById(projectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
     }
 
     @Override
     public List<Project> getProjectBySkill(String skill) {
-        return projectStore.values().stream()
-                .filter(project -> project.getSkills().contains(skill))
-                .toList();
+        return projectRepository.getProjectBySkill(skill);
     }
 
     @Override
     public List<Project> getProjectByDeveloperId(Long developerId) {
-        return projectStore.values().stream()
-                .filter(project -> developerId.equals(project.getProjectOwnerId())
-                        || project.getMemberIds().contains(developerId))
-                .toList();
+        return projectRepository.getProjectByDeveloperId(developerId);
     }
 
     @Override
-    public synchronized Project createProject(Project project) {
-        project.setProjectId(idCounter.getAndIncrement());
+    public Project createProject(Project project) {
         if (project.getProjectCreatedAt() == null) {
-            project.setProjectCreatedAt(java.time.LocalDateTime.now());
+            project.setProjectCreatedAt(LocalDateTime.now());
         }
-        projectStore.put(project.getProjectId(), project);
-        return project;
+        return projectRepository.save(project);
     }
 
     @Override
-    public synchronized Project replaceProject(Long projectId, Project project) {
+    public Project replaceProject(Long projectId, Project project) {
         Project existing = getProjectById(projectId);
         project.setProjectId(projectId);
         if (project.getProjectCreatedAt() == null) {
             project.setProjectCreatedAt(existing.getProjectCreatedAt());
         }
-        projectStore.put(projectId, project);
-        return project;
+        return projectRepository.save(project);
     }
 
     @Override
-    public synchronized Project updateProject(Long projectId, Map<String, Object> updatedValues) {
+    public Project updateProject(Long projectId, Map<String, Object> updatedValues) {
         if (updatedValues == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Update body must be an object");
         }
@@ -106,7 +98,7 @@ public class ProjectServiceImpl implements ProjectService {
         if (updatedValues.containsKey("memberIds")) {
             project.setMemberIds(toLongList(updatedValues.get("memberIds"), "memberIds"));
         }
-        return project;
+        return projectRepository.save(project);
     }
 
     private void validatePatch(Map<String, Object> updatedValues) {
@@ -135,7 +127,11 @@ public class ProjectServiceImpl implements ProjectService {
                 || values.stream().anyMatch(item -> !(item instanceof String))) {
             throw badFieldType(field, "an array of strings or null");
         }
-        return values.stream().map(String.class::cast).toList();
+        List<String> result = new ArrayList<>();
+        for (Object item : values) {
+            result.add((String) item);
+        }
+        return result;
     }
 
     private List<Long> toLongList(Object value, String field) {

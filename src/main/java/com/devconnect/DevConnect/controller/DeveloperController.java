@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -32,11 +33,14 @@ public class DeveloperController {
     // Path Variable
     @GetMapping("/{id}")
     public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(developerService.getDeveloperById(id));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(developerService.getDeveloperById(id));
+        Optional<Developer> developer = developerService.getDeveloperById(id);
+
+        if(developer.isEmpty()) {
+            return ResponseEntity.notFound().build();
         }
+
+        return ResponseEntity.ok(developer.get());
+
     }
 
     @GetMapping("/search")
@@ -53,22 +57,33 @@ public class DeveloperController {
 
     public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).
-                body(developerService.createDeveloper(developer));
+        Developer newDeveloper = developerService.createDeveloper(developer);
+        if(newDeveloper == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
 
-//
+
+        return ResponseEntity.status(HttpStatus.CREATED).
+                body(newDeveloper);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
-
-        return ResponseEntity.ok(developerService.replaceDeveloper(id, developer));
+        Developer replacedDeveloper = developerService.replaceDeveloper(id, developer);
+        if (replacedDeveloper == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(replacedDeveloper);
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<Developer> updateDeveloper(@PathVariable Long id,
                                                      @RequestBody Map<String, Object> updates) {
-        return ResponseEntity.ok(developerService.updateDeveloper(id, updates));
+        Developer updatedDeveloper = developerService.updateDeveloper(id, updates);
+        if (updatedDeveloper == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updatedDeveloper);
     }
 
 }
