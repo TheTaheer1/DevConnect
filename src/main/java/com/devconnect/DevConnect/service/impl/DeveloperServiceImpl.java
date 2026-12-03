@@ -63,7 +63,19 @@ public class DeveloperServiceImpl implements DeveloperService {
         if(!developerRepository.findById(id).isPresent()) {
             return new Developer();
         }
-        return null;
+        return developerRepository.findById(id).map(developer -> {
+            updates.forEach((key, value) -> {
+                switch (key) {
+                    case "name" -> developer.setName((String) value);
+                    case "email" -> developer.setEmail((String) value);
+                    case "phoneNumber" -> developer.setPhoneNumber((String) value);
+                    case "skills" -> developer.setSkills((List<String>) value);
+                    case "bio" -> developer.setBio((String) value);
+                    default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid field: " + key);
+                }
+            });
+            return developerRepository.save(developer);
+        }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Developer not found"));
 
 
     }
