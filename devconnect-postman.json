@@ -1,0 +1,389 @@
+{
+  "info": {
+    "name": "DevConnect Lab 01",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Developer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/developers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Riya\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Java developer\",\n  \"city\": \"Pune\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"yearsOfExperience\": 3,\n  \"githubUrl\": \"https://github.com/riya\",\n  \"linkedInUrl\": \"https://linkedin.com/in/riya\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"developerId\");",
+              "pm.collectionVariables.unset(\"projectId\");",
+              "pm.collectionVariables.set(\"developerEmail\", \"riya+\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");",
+              "pm.collectionVariables.set(\"developerPhone\", \"+91-\" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create Developer\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.be.a(\"number\").above(0);",
+              "    pm.collectionVariables.set(\"developerId\", data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Developers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/developers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"List Developers\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.map(row => row.id)).to.include(Number(pm.collectionVariables.get(\"developerId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Developer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Get Developer\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.equal(Number(pm.collectionVariables.get(\"developerId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search Developers by Skill",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/developers/search?skill=Java"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Search Developers by Skill\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.map(row => row.id)).to.include(Number(pm.collectionVariables.get(\"developerId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace Developer",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Riya Sharma\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Updated bio\",\n  \"city\": \"Mumbai\",\n  \"skills\": [\"Java\"],\n  \"yearsOfExperience\": 4,\n  \"githubUrl\": \"https://github.com/riya\",\n  \"linkedInUrl\": \"https://linkedin.com/in/riya\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Replace Developer\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.equal(Number(pm.collectionVariables.get(\"developerId\")));",
+              "    pm.expect(data.name).to.equal(\"Riya Sharma\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patch Developer",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"bio\": \"Patched bio\" }"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Patch Developer\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.equal(Number(pm.collectionVariables.get(\"developerId\")));",
+              "    pm.expect(data.name).to.equal(\"Riya Sharma\");",
+              "    pm.expect(data.bio).to.equal(\"Patched bio\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Project",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/projects",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"projectTitle\": \"DevConnect\",\n  \"projectDescription\": \"Developer collaboration platform\",\n  \"projectOwnerId\": {{developerId}},\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"gitHubUrl\": \"https://github.com/example/devconnect\",\n  \"memberIds\": [{{developerId}}]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"projectId\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create Project\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.projectId).to.be.a(\"number\").above(0);",
+              "    pm.collectionVariables.set(\"projectId\", data.projectId);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"List Projects\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.map(row => row.projectId)).to.include(Number(pm.collectionVariables.get(\"projectId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Project",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Get Project\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.projectId).to.equal(Number(pm.collectionVariables.get(\"projectId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search Projects by Skill",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects/search?skill=Java"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Search Projects by Skill\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.map(row => row.projectId)).to.include(Number(pm.collectionVariables.get(\"projectId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects for Developer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects/developer/{{developerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Projects for Developer\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.map(row => row.projectId)).to.include(Number(pm.collectionVariables.get(\"projectId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace Project",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"projectTitle\": \"DevConnect Updated\",\n  \"projectDescription\": \"Updated description\",\n  \"projectOwnerId\": {{developerId}},\n  \"skills\": [\"Java\"],\n  \"gitHubUrl\": \"https://github.com/example/devconnect\",\n  \"memberIds\": [{{developerId}}]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Replace Project\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.projectId).to.equal(Number(pm.collectionVariables.get(\"projectId\")));",
+              "    pm.expect(data.projectTitle).to.equal(\"DevConnect Updated\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patch Project",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"projectDescription\": \"Patched description\" }"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Patch Project\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.projectId).to.equal(Number(pm.collectionVariables.get(\"projectId\")));",
+              "    pm.expect(data.projectTitle).to.equal(\"DevConnect Updated\");",
+              "    pm.expect(data.projectDescription).to.equal(\"Patched description\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,30 +4,110 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
+
+//public class DeveloperId implements Serializable {
+//    private String id;
+//    private String phoneNumber;
+//}
+
+@Entity
+@Table(name = "developers"
+)
 public class Developer {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "name",
+            nullable = false,
+            length = 100)
     private String name;
+
+    @Column(name = "phoneNumber",
+            nullable = false,
+            unique = true,
+            length = 255)
     private String phoneNumber;
+
+    @Column(name = "email",
+            nullable = false,
+            unique = true,
+            length = 255)
     private String email;
+
+    @Column(name = "bio",
+            nullable = false,
+            length = 1000)
     private String bio;
+
+    @Column(name = "city")
     private String city;
-    private List<String> skills = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "developer_skills",
+            joinColumns = @JoinColumn(name = "developer_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id"),
+            uniqueConstraints = @jakarta.persistence.UniqueConstraint(columnNames = {"developer_id", "skill_id"}))
+    private List<Skill> skills = new ArrayList<>();
+
+    @Column(name ="linkedin_url")
     private String linkedInURL;
+
+    @Column(name ="github_url")
     private String githubInURL;
+
+    @Column(name ="years_of_experience")
     private Double yearsOfExperience;
+
+    @Column(name="created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name="updated_at")
+    private LocalDateTime updatedAt;
 
-    public Developer() {
+    @OneToMany(mappedBy = "projectOwner", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Project> ownedProjects = new ArrayList<>();
+
+    @OneToMany(mappedBy = "developer", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<ProjectMember> joinedProjects = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+
+    // Empty Constructor (No - arg constructor) --> Required by JPA
+    public Developer() {}
 
     public Developer(String name, String email, String phoneNumber) {
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.skills = new ArrayList<>();
-        createdAt = LocalDateTime.now();
     }
 
     // ─── Getters and Setters ─────────────────────────────────────
@@ -63,25 +143,24 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
 
-    // Is this method safe?
-    public void setSkills(List<String> skills) {
+    public void setSkills(List<Skill> skills) {
         this.skills = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
     }
 
-    public void addSkill(String skill) {
+    public void addSkill(Skill skill) {
         if (skills == null) {
             skills = new ArrayList<>();
         }
         this.skills.add(skill);
     }
 
-    public void addSkills(List<String> skills) {
+    public void addSkills(List<Skill> skills) {
         if (skills == null) {
-            this.skills = skills;
+            return;
         } else {
             this.skills.addAll(skills);
         }
@@ -129,5 +208,29 @@ public class Developer {
 
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
+    }
+
+    public List<ProjectMember> getJoinedProjects() {
+        return joinedProjects;
+    }
+
+    public void setJoinedProjects(List<ProjectMember> joinedProjects) {
+        this.joinedProjects = joinedProjects;
     }
 }
