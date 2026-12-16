@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "DevConnect Lab 01",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Developer",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/v1/developers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Riya\",\n  \"email\": \"riya@example.com\",\n  \"phoneNumber\": \"+91-9876543210\",\n  \"bio\": \"Java developer\",\n  \"city\": \"Pune\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"yearsOfExperience\": 3,\n  \"githubUrl\": \"https://github.com/riya\",\n  \"linkedInUrl\": \"https://linkedin.com/in/riya\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Developers",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/v1/developers"}
+    },
+    {
+      "name": "Get Developer",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/v1/developers/1"}
+    },
+    {
+      "name": "Search Developers by Skill",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/v1/developers/search?skill=Java"}
+    },
+    {
+      "name": "Replace Developer",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/v1/developers/1",
+        "body": {"mode": "raw", "raw": "{\n  \"name\": \"Riya Sharma\",\n  \"email\": \"riya@example.com\",\n  \"phoneNumber\": \"+91-9876543210\",\n  \"bio\": \"Updated bio\",\n  \"city\": \"Mumbai\",\n  \"skills\": [\"Java\"],\n  \"yearsOfExperience\": 4,\n  \"githubUrl\": \"https://github.com/riya\",\n  \"linkedInUrl\": \"https://linkedin.com/in/riya\"\n}"}
+      }
+    },
+    {
+      "name": "Patch Developer",
+      "request": {
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/v1/developers/1",
+        "body": {"mode": "raw", "raw": "{ \"bio\": \"Patched bio\" }"}
+      }
+    },
+    {
+      "name": "Create Project",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/v1/projects",
+        "body": {"mode": "raw", "raw": "{\n  \"projectTitle\": \"DevConnect\",\n  \"projectDescription\": \"Developer collaboration platform\",\n  \"projectOwnerId\": 1,\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"gitHubUrl\": \"https://github.com/example/devconnect\",\n  \"memberIds\": [1]\n}"}
+      }
+    },
+    {
+      "name": "List Projects",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/v1/projects"}
+    },
+    {
+      "name": "Get Project",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/v1/projects/1"}
+    },
+    {
+      "name": "Search Projects by Skill",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/v1/projects/search?skill=Java"}
+    },
+    {
+      "name": "Projects for Developer",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/v1/projects/developer/1"}
+    },
+    {
+      "name": "Replace Project",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/v1/projects/1",
+        "body": {"mode": "raw", "raw": "{\n  \"projectTitle\": \"DevConnect Updated\",\n  \"projectDescription\": \"Updated description\",\n  \"projectOwnerId\": 1,\n  \"skills\": [\"Java\"],\n  \"gitHubUrl\": \"https://github.com/example/devconnect\",\n  \"memberIds\": [1]\n}"}
+      }
+    },
+    {
+      "name": "Patch Project",
+      "request": {
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/v1/projects/1",
+        "body": {"mode": "raw", "raw": "{ \"projectDescription\": \"Patched description\" }"}
+      }
+    }
+  ]
+}
